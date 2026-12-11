@@ -1,16 +1,13 @@
-# VOX Edge
 
 **An offline-first wearable health monitor on ESP32-S3 + MAX30102, built and verified in the Mokxi simulator.**
 
 *Author: Sruthi Odugu*
 
-![Circuit in Mokxi](docs/images/circuit.png)
-
 VOX Edge is an offline-first, low-power-oriented wearable health monitoring system built around an **ESP32-S3-DevKitC-1** microcontroller and a **MAX30102** pulse oximeter sensor, designed and verified in the Mokxi simulation environment. It addresses a practical limitation of many connected health wearables: constant cloud or phone dependency creates blind spots when connectivity drops, while naive threshold alarms and blocking sensor loops cause lag, false triggers and alert fatigue.
 
 > **Disclaimer:** VOX Edge is an educational prototype. It is simulated, its SpO₂ estimate is not clinically calibrated, and it is **not a medical device**.
 
-📄 **Full technical report:** [`docs/VOX_Edge_Report.pdf`](docs/VOX_Edge_Report.pdf)
+📄 **Full technical report:** [VOX_Edge_Report.pdf](https://github.com/user-attachments/files/36201433/VOX_Edge_Report.pdf)
 
 ---
 
@@ -57,7 +54,7 @@ VOX Edge is an offline-first, low-power-oriented wearable health monitoring syst
 
 ## System architecture
 
-![Architecture](docs/images/fig-architecture.png)
+[Architecture]<img width="1137" height="593" alt="Circuit" src="https://github.com/user-attachments/assets/84d630b8-de12-400f-9361-bda2999e428c" />
 
 | Task | Period |
 |---|---|
@@ -66,13 +63,15 @@ VOX Edge is an offline-first, low-power-oriented wearable health monitoring syst
 | OLED refresh | 375 ms |
 | Serial telemetry | 1000 ms |
 
-![Pipeline](docs/images/fig-pipeline.png)
+[Pipeline]<img width="1483" height="688" alt="fig-pipeline" src="https://github.com/user-attachments/assets/29459a8a-f6ed-454d-83d9-e03fa58797a4" />
+
 
 **Finger presence and warm-up gating:** readings are gated on infrared level (`IR > 5000`). The display shows `NO_FINGER` when IR is at or below the threshold, then `ACQUIRING` while beat confidence builds and a 100-sample warm-up completes for the SpO₂ estimate (about 1 s at 100 samples/s).
 
 ## Alert logic
 
-![State machine](docs/images/fig-state-machine.png)
+[State machine]<img width="1545" height="740" alt="fig-state-machine" src="https://github.com/user-attachments/assets/c305d7ac-51f9-46e0-a966-39ddc471bef8" />
+
 
 | State | Condition | Output |
 |---|---|---|
@@ -80,7 +79,8 @@ VOX Edge is an offline-first, low-power-oriented wearable health monitoring syst
 | `WARNING` | HR 106–129 (`HR_ELEVATED`) or 46–54 (`HR_BELOW_REST`), SpO₂ 90–93 % (`SPO2_MILD`), or HR change ≥ 20 bpm within 3 s (`HR_DELTA`) | Log to NVS, print `WARN_EVENT`, **no buzzer** |
 | `CRITICAL` | HR ≥ 130, HR ≤ 45, or SpO₂ < 90 % | 4 s alert (LED blink 150 ms + 2200 Hz tone), log to NVS, auto-sync if linked, 10 s cooldown |
 
-![Alert timing](docs/images/fig-alert-timing.png)
+[Alert timing]<img width="1510" height="452" alt="fig-alert-timing" src="https://github.com/user-attachments/assets/ffe582be-a146-428b-be1d-5f0accc57d19" />
+
 
 ## Offline flash buffering
 
@@ -110,19 +110,28 @@ Button on GPIO 4: if offline, it simulates a BLE connection and syncs; if alread
 
 | Normal (72 bpm, 98 %) | Warning: HR elevated (117 bpm) |
 |---|---|
-| ![Normal](docs/images/normal-state.png) | ![Warning](docs/images/warning-hr-elevated.png) |
+| ![Normal]<img width="1207" height="740" alt="normal state" src="https://github.com/user-attachments/assets/3221404d-7156-4874-bc4d-53c34efe9064" />
+ | ![Warning]<img width="1221" height="790" alt="heart rate elevated- Warning State" src="https://github.com/user-attachments/assets/26ddf9d9-3e64-4204-b588-44d3636f4362" />
+ |
 
-| Critical: HR high (158 bpm) | Critical: HR low (48 bpm) |
+| Critical: HR high (158 bpm) | Critical: HR low (48 bpm) |<img width="1197" height="735" alt="HR SPO2 CRITICAL" src="https://github.com/user-attachments/assets/264e0fc4-5f4f-4327-8049-d5e56b61d01b" />
+
 |---|---|
-| ![HR high](docs/images/critical-hr-high.png) | ![HR low](docs/images/critical-hr-low.png) |
+
+| ![HR high] |<img width="1221" height="790" alt="heart rate elevated- Warning State" src="https://github.com/user-attachments/assets/ce718870-284c-4e1b-975d-eb17cc6b91cc" />
+ |
 
 | Critical: SpO₂ low | Cooldown active |
 |---|---|
-| ![SpO2 low](docs/images/critical-spo2-low.png) | ![Cooldown](docs/images/cooldown-active.png) |
+| ![SpO2 low]<img width="1181" height="663" alt="SPO2 LOW BUZZ AND LED ACTIVATE" src="https://github.com/user-attachments/assets/c8ebf1bb-b4c6-4bea-a294-87eed0a8ece4" />
+
+ | ![Cooldown](docs/images/cooldown-active.png) |
 
 | Alert, LED lit | Alert, LED in off phase of blink |
 |---|---|
-| ![LED](docs/images/critical-led-active.png) | ![Buzzer](docs/images/critical-buzzer-active.png) |
+| ![LED]<img width="1217" height="748" alt="HRE-LED" src="https://github.com/user-attachments/assets/95d1cdf8-0391-4c55-80bf-878ef61181e9" />
+ | ![Buzzer]<img width="1172" height="667" alt="HRE-BUZZER" src="https://github.com/user-attachments/assets/9eaa0e83-fa1c-4045-9837-64ccba6148db" />
+ |
 
 ## Test cases
 
@@ -143,20 +152,6 @@ Full procedures, expected and observed results are in the [report](docs/VOX_Edge
 | TC-11 | Ring buffer wraps after 50 entries | ⬜ Not yet captured |
 | TC-12 | Log survives power cycle | ⬜ To be verified on hardware |
 
-## Repository structure
-
-```
-VOX-Edge/
-├── README.md
-├── LICENSE
-├── firmware/
-│   └── vox_edge/
-│       ├── vox_edge.ino        # main sketch
-│       └── libraries.txt       # Mokxi library list
-└── docs/
-    ├── VOX_Edge_Report.pdf     # technical report
-    └── images/                 # circuit, simulation screenshots, diagrams
-```
 
 ## Known limitations
 
