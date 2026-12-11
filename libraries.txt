@@ -1,0 +1,4 @@
+# Required libraries
+Adafruit SSD1306
+Adafruit GFX Library
+SparkFun MAX3010x Pulse and Proximity Sensor Library
